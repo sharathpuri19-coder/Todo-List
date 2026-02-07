@@ -668,6 +668,188 @@
             font-weight: 600;
             margin-top: 8px;
         }
+
+        .ai-assistant-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .ai-chat {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+
+        .ai-message {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            max-width: 85%;
+        }
+
+        .ai-message.user {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            margin-left: auto;
+        }
+
+        .ai-message.assistant {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+
+        .ai-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .ai-send-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .ai-suggestion-card {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .ai-suggestion-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #92400e;
+        }
+
+        .ai-suggestion-content {
+            font-size: 14px;
+            color: #78350f;
+            margin-bottom: 10px;
+        }
+
+        .ai-approve-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .ai-reject-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .voice-input-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voice-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .voice-btn.recording {
+            background: #dc2626;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .multiple-dates-section {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .date-chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .date-chip {
+            background: #6366f1;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .date-chip-remove {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-date-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
     </style>
 </head>
 <body>
@@ -679,6 +861,7 @@
             <button class="nav-tab" onclick="switchTab('weekly')">Weekly</button>
             <button class="nav-tab" onclick="switchTab('monthly')">Monthly</button>
             <button class="nav-tab" onclick="switchTab('deadlines')">Deadlines</button>
+            <button class="nav-tab" onclick="switchTab('ai')">AI Assistant</button>
             <button class="nav-tab" onclick="switchTab('categories')">Categories</button>
         </div>
     </div>
@@ -731,6 +914,17 @@
             <div id="deadlinesList"></div>
         </div>
 
+        <div class="section" id="ai">
+            <div class="ai-assistant-card">
+                <h3 style="margin-bottom: 16px; color: #1e293b;">🤖 AI Planning Assistant</h3>
+                <div class="ai-chat" id="aiChat"></div>
+                <div class="ai-input-container">
+                    <input type="text" class="ai-input" id="aiInput" placeholder="Ask for planning suggestions...">
+                    <button class="ai-send-btn" onclick="sendAIMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+
         <div class="section" id="categories">
             <button class="add-button" onclick="openAddCategoryModal()">+ Add Category</button>
             <div id="categoriesList"></div>
@@ -740,10 +934,31 @@
     <div class="modal-overlay" id="taskModal">
         <div class="modal">
             <div class="modal-header" id="taskModalTitle">Add Daily Task</div>
+            
             <div class="form-group">
                 <label class="form-label">Task Title</label>
-                <input type="text" class="form-input" id="taskTitle" placeholder="Enter task title">
+                <div class="voice-input-container">
+                    <input type="text" class="form-input" id="taskTitle" placeholder="Enter task title" style="flex: 1;">
+                    <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()">🎤</button>
+                </div>
             </div>
+            
+            <div class="form-group">
+                <label class="form-label">Date(s)</label>
+                <input type="date" class="form-input" id="taskDate" onchange="autoAddDate()">
+                <div class="multiple-dates-section" id="multipleDatesSection">
+                    <div style="font-size: 13px; color: #64748b; margin-bottom: 8px;">Quick Add:</div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <button type="button" class="add-date-btn" style="flex: 0 0 auto; margin: 0;" onclick="addFollowingDays(7)">Next 7 Days</button>
+                        <button type="button" class="add-date-btn" style="flex: 0 0 auto; margin: 0;" onclick="addFollowingDays(14)">Next 14 Days</button>
+                        <button type="button" class="add-date-btn" style="flex: 0 0 auto; margin: 0;" onclick="addFollowingDays(30)">Next 30 Days</button>
+                        <button type="button" class="add-date-btn" style="flex: 0 0 auto; margin: 0;" onclick="addWeekdays(7)">Weekdays (7d)</button>
+                    </div>
+                    <div style="font-size: 13px; color: #64748b; margin-bottom: 8px;">Selected Dates:</div>
+                    <div class="date-chips-container" id="selectedDatesContainer"></div>
+                </div>
+            </div>
+            
             <div class="form-group">
                 <label class="form-label">Start Time</label>
                 <input type="time" class="form-input" id="taskTime">
@@ -846,6 +1061,11 @@
         let editingTaskId = null;
         let editingMonthlyId = null;
         let editingDeadlineId = null;
+        let selectedDates = [];
+        let aiConversation = [];
+        let currentSuggestion = null;
+        let recognition = null;
+        let isRecording = false;
 
         let data = {
             categories: [
@@ -891,11 +1111,233 @@
             if (tab === 'weekly') renderWeeklyView();
             if (tab === 'monthly') renderMonthlyTasks();
             if (tab === 'deadlines') renderDeadlines();
+            if (tab === 'ai') renderAIChat();
             if (tab === 'categories') renderCategories();
+        }
+
+        function initVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    parseVoiceInput(transcript);
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                };
+
+                recognition.onerror = function() {
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                    alert('Voice recognition error. Please try again.');
+                };
+
+                recognition.onend = function() {
+                    isRecording = false;
+                    document.getElementById('voiceBtn').classList.remove('recording');
+                };
+            }
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                alert('Voice recognition is not supported in your browser.');
+                return;
+            }
+
+            if (isRecording) {
+                recognition.stop();
+                isRecording = false;
+                document.getElementById('voiceBtn').classList.remove('recording');
+            } else {
+                recognition.start();
+                isRecording = true;
+                document.getElementById('voiceBtn').classList.add('recording');
+            }
+        }
+
+        function parseVoiceInput(transcript) {
+            document.getElementById('taskTitle').value = transcript;
+
+            const lowerTranscript = transcript.toLowerCase();
+            
+            const durationMatch = lowerTranscript.match(/(\d+)\s*(hour|hours|hr|hrs|minute|minutes|min|mins)/g);
+            if (durationMatch) {
+                let totalHours = 0;
+                let totalMinutes = 0;
+                
+                durationMatch.forEach(match => {
+                    const num = parseInt(match.match(/\d+/)[0]);
+                    if (match.includes('hour') || match.includes('hr')) {
+                        totalHours += num;
+                    } else if (match.includes('minute') || match.includes('min')) {
+                        totalMinutes += num;
+                    }
+                });
+                
+                document.getElementById('taskHours').value = totalHours;
+                document.getElementById('taskMinutes').value = totalMinutes;
+            }
+
+            const timeMatch = lowerTranscript.match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i) ||
+                            lowerTranscript.match(/(\d{1,2})\s*(am|pm)/i);
+            if (timeMatch) {
+                let hours = parseInt(timeMatch[1]);
+                const minutes = timeMatch[2] ? timeMatch[2] : '00';
+                const meridiem = timeMatch[3] || timeMatch[2];
+                
+                if (meridiem && meridiem.toLowerCase() === 'pm' && hours < 12) {
+                    hours += 12;
+                } else if (meridiem && meridiem.toLowerCase() === 'am' && hours === 12) {
+                    hours = 0;
+                }
+                
+                document.getElementById('taskTime').value = 
+                    String(hours).padStart(2, '0') + ':' + minutes;
+            }
+
+            const dateMatch = lowerTranscript.match(/(tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/gi);
+            if (dateMatch) {
+                const dates = [];
+                dateMatch.forEach(day => {
+                    const date = parseRelativeDate(day.toLowerCase());
+                    if (date && !dates.includes(date)) {
+                        dates.push(date);
+                    }
+                });
+                
+                if (dates.length > 0) {
+                    selectedDates = dates;
+                    renderSelectedDates();
+                    if (dates.length === 1) {
+                        document.getElementById('taskDate').value = dates[0];
+                    }
+                }
+            }
+
+            data.categories.forEach(cat => {
+                if (lowerTranscript.includes(cat.name.toLowerCase())) {
+                    document.getElementById('taskCategory').value = cat.id;
+                }
+            });
+        }
+
+        function parseRelativeDate(day) {
+            const today = new Date();
+            
+            if (day === 'today') {
+                return today.toISOString().split('T')[0];
+            }
+            
+            if (day === 'tomorrow') {
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                return tomorrow.toISOString().split('T')[0];
+            }
+            
+            const daysOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const dayIndex = daysOfWeek.indexOf(day);
+            
+            if (dayIndex !== -1) {
+                const currentDay = today.getDay();
+                let daysToAdd = dayIndex - currentDay;
+                if (daysToAdd <= 0) daysToAdd += 7;
+                
+                const targetDate = new Date(today);
+                targetDate.setDate(today.getDate() + daysToAdd);
+                return targetDate.toISOString().split('T')[0];
+            }
+            
+            return null;
+        }
+
+        function autoAddDate() {
+            if (editingTaskId) return;
+            
+            const dateInput = document.getElementById('taskDate');
+            const date = dateInput.value;
+            
+            if (date && !selectedDates.includes(date)) {
+                selectedDates.push(date);
+                renderSelectedDates();
+            }
+        }
+
+        function addFollowingDays(numDays) {
+            const startDate = new Date();
+            
+            for (let i = 0; i < numDays; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                if (!selectedDates.includes(dateStr)) {
+                    selectedDates.push(dateStr);
+                }
+            }
+            
+            renderSelectedDates();
+        }
+
+        function addWeekdays(numDays) {
+            const startDate = new Date();
+            let addedDays = 0;
+            let currentDate = new Date(startDate);
+            
+            while (addedDays < numDays) {
+                const dayOfWeek = currentDate.getDay();
+                
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                    const dateStr = currentDate.toISOString().split('T')[0];
+                    if (!selectedDates.includes(dateStr)) {
+                        selectedDates.push(dateStr);
+                    }
+                    addedDays++;
+                }
+                
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            renderSelectedDates();
+        }
+
+        function addSelectedDate() {
+            const dateInput = document.getElementById('taskDate');
+            const date = dateInput.value;
+            
+            if (date && !selectedDates.includes(date)) {
+                selectedDates.push(date);
+                renderSelectedDates();
+            }
+        }
+
+        function removeSelectedDate(date) {
+            selectedDates = selectedDates.filter(d => d !== date);
+            renderSelectedDates();
+        }
+
+        function renderSelectedDates() {
+            const container = document.getElementById('selectedDatesContainer');
+            
+            if (selectedDates.length === 0) {
+                container.innerHTML = '<div style="font-size: 13px; color: #94a3b8;">No dates selected</div>';
+            } else {
+                container.innerHTML = selectedDates.map(date => `
+                    <div class="date-chip">
+                        ${formatDateNice(date)}
+                        <button class="date-chip-remove" onclick="removeSelectedDate('${date}')">×</button>
+                    </div>
+                `).join('');
+            }
         }
 
         function openAddTaskModal() {
             editingTaskId = null;
+            selectedDates = [];
             document.getElementById('taskModalTitle').textContent = 'Add Daily Task';
             
             const select = document.getElementById('taskCategory');
@@ -904,14 +1346,24 @@
             ).join('');
             
             document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDate').value = selectedDate;
             document.getElementById('taskTime').value = '';
             document.getElementById('taskHours').value = '0';
             document.getElementById('taskMinutes').value = '30';
+            
+            document.getElementById('multipleDatesSection').style.display = 'block';
+            
+            if (selectedDate) {
+                selectedDates.push(selectedDate);
+            }
+            
+            renderSelectedDates();
             document.getElementById('taskModal').classList.add('active');
         }
 
         function openEditTaskModal(taskId) {
             editingTaskId = taskId;
+            selectedDates = [];
             const task = data.dailyTasks.find(t => t.id === taskId);
             if (!task) return;
 
@@ -923,9 +1375,13 @@
             ).join('');
             
             document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskDate').value = task.date;
             document.getElementById('taskTime').value = task.startTime;
             document.getElementById('taskHours').value = task.durationHours;
             document.getElementById('taskMinutes').value = task.durationMinutes;
+            
+            document.getElementById('multipleDatesSection').style.display = 'none';
+            renderSelectedDates();
             document.getElementById('taskModal').classList.add('active');
         }
 
@@ -1022,6 +1478,10 @@
 
         function closeModal(modalId) {
             document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'taskModal') {
+                selectedDates = [];
+                renderSelectedDates();
+            }
         }
 
         function renderColorPicker() {
@@ -1044,9 +1504,15 @@
             const durationHours = parseInt(document.getElementById('taskHours').value) || 0;
             const durationMinutes = parseInt(document.getElementById('taskMinutes').value) || 0;
             const categoryId = parseInt(document.getElementById('taskCategory').value);
+            const singleDate = document.getElementById('taskDate').value;
             
             if (!title || !startTime) {
                 alert('Please fill in task title and start time');
+                return;
+            }
+            
+            if (!singleDate) {
+                alert('Please select a date');
                 return;
             }
             
@@ -1062,23 +1528,33 @@
                     task.categoryId = categoryId;
                     task.categoryName = category.name;
                     task.categoryColor = category.color;
+                    task.date = singleDate;
                 }
             } else {
-                data.dailyTasks.push({
-                    id: Date.now(),
-                    title,
-                    startTime,
-                    durationHours,
-                    durationMinutes,
-                    categoryId,
-                    categoryName: category.name,
-                    categoryColor: category.color,
-                    date: selectedDate,
-                    completed: false
+                const uniqueDates = [...new Set(selectedDates)];
+                
+                if (uniqueDates.length === 0) {
+                    uniqueDates.push(singleDate);
+                }
+                
+                uniqueDates.forEach(date => {
+                    data.dailyTasks.push({
+                        id: Date.now() + Math.random(),
+                        title,
+                        startTime,
+                        durationHours,
+                        durationMinutes,
+                        categoryId,
+                        categoryName: category.name,
+                        categoryColor: category.color,
+                        date: date,
+                        completed: false
+                    });
                 });
             }
             
             saveData();
+            selectedDates = [];
             closeModal('taskModal');
             renderDailyTasks();
         }
@@ -1516,6 +1992,236 @@
             }).join('');
         }
 
+        function renderAIChat() {
+            const chatContainer = document.getElementById('aiChat');
+            
+            if (aiConversation.length === 0) {
+                chatContainer.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">🤖</div>
+                        <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">AI Planning Assistant</div>
+                        <div style="font-size: 14px;">Ask me for planning suggestions, task ideas, or schedule advice!</div>
+                    </div>
+                `;
+            } else {
+                chatContainer.innerHTML = aiConversation.map(msg => `
+                    <div class="ai-message ${msg.role}">
+                        ${msg.content}
+                        ${msg.suggestion ? renderAISuggestion(msg.suggestion) : ''}
+                    </div>
+                `).join('');
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        function renderAISuggestion(suggestion) {
+            return `
+                <div class="ai-suggestion-card">
+                    <div class="ai-suggestion-title">💡 Suggested Task</div>
+                    <div class="ai-suggestion-content">
+                        <strong>${suggestion.title}</strong><br>
+                        ${suggestion.category ? `Category: ${suggestion.category}<br>` : ''}
+                        ${suggestion.duration ? `Duration: ${suggestion.duration}<br>` : ''}
+                        ${suggestion.dates ? `Suggested dates: ${suggestion.dates.join(', ')}<br>` : ''}
+                    </div>
+                    <button class="ai-approve-btn" onclick='approveAISuggestion(${JSON.stringify(suggestion)})'>Approve & Add</button>
+                    <button class="ai-reject-btn" onclick="rejectAISuggestion()">Dismiss</button>
+                </div>
+            `;
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            aiConversation.push({
+                role: 'user',
+                content: message
+            });
+            
+            input.value = '';
+            
+            const response = generateAIResponse(message);
+            aiConversation.push(response);
+            
+            renderAIChat();
+        }
+
+        function generateAIResponse(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+            
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const plannerContext = {
+                totalDailyTasks: data.dailyTasks.length,
+                totalMonthlyTasks: data.monthlyTasks.length,
+                totalDeadlines: data.deadlines.length,
+                categories: data.categories.map(c => c.name).join(', '),
+                upcomingDeadlines: data.deadlines
+                    .filter(d => !d.completed && new Date(d.date) >= new Date())
+                    .sort((a, b) => a.date.localeCompare(b.date))
+                    .slice(0, 3)
+            };
+            
+            if (lowerMessage.includes('exercise') || lowerMessage.includes('workout') || lowerMessage.includes('gym')) {
+                return {
+                    role: 'assistant',
+                    content: 'I suggest adding a daily exercise routine:',
+                    suggestion: {
+                        title: 'Morning Exercise',
+                        category: 'Health',
+                        duration: '30 minutes',
+                        dates: [tomorrow.toISOString().split('T')[0]]
+                    }
+                };
+            }
+            
+            if (lowerMessage.includes('study') || lowerMessage.includes('learn') || lowerMessage.includes('read')) {
+                return {
+                    role: 'assistant',
+                    content: 'Here\'s a study session suggestion:',
+                    suggestion: {
+                        title: 'Study Session',
+                        category: 'Work',
+                        duration: '2 hours',
+                        dates: [tomorrow.toISOString().split('T')[0]]
+                    }
+                };
+            }
+            
+            if (lowerMessage.includes('meeting') || lowerMessage.includes('call')) {
+                return {
+                    role: 'assistant',
+                    content: 'I suggest scheduling a planning meeting:',
+                    suggestion: {
+                        title: 'Team Meeting',
+                        category: 'Work',
+                        duration: '1 hour',
+                        dates: [tomorrow.toISOString().split('T')[0]]
+                    }
+                };
+            }
+            
+            if (lowerMessage.includes('suggest') || lowerMessage.includes('help') || lowerMessage.includes('plan')) {
+                return {
+                    role: 'assistant',
+                    content: `Based on your planner data (${plannerContext.totalDailyTasks} daily tasks, ${plannerContext.totalMonthlyTasks} monthly tasks, ${plannerContext.totalDeadlines} deadlines), here's a suggestion:`,
+                    suggestion: {
+                        title: 'Review and prioritize tasks',
+                        category: 'Personal',
+                        duration: '30 minutes',
+                        dates: [tomorrow.toISOString().split('T')[0]]
+                    }
+                };
+            }
+            
+            if (lowerMessage.includes('deadline') || lowerMessage.includes('urgent')) {
+                if (plannerContext.upcomingDeadlines.length > 0) {
+                    const deadlinesList = plannerContext.upcomingDeadlines
+                        .map(d => `${d.title} (${formatDateNice(d.date)})`)
+                        .join(', ');
+                    return {
+                        role: 'assistant',
+                        content: `You have ${plannerContext.upcomingDeadlines.length} upcoming deadlines: ${deadlinesList}. I suggest allocating focused time to work on these.`
+                    };
+                } else {
+                    return {
+                        role: 'assistant',
+                        content: 'You have no upcoming deadlines. Great job staying on top of things! 🎉'
+                    };
+                }
+            }
+            
+            if (lowerMessage.includes('busy') || lowerMessage.includes('schedule')) {
+                return {
+                    role: 'assistant',
+                    content: `You currently have ${plannerContext.totalDailyTasks} daily tasks scheduled. Consider reviewing your weekly view to balance your workload. Categories available: ${plannerContext.categories}.`
+                };
+            }
+            
+            if (lowerMessage.includes('water') || lowerMessage.includes('drink')) {
+                return {
+                    role: 'assistant',
+                    content: 'Staying hydrated is important! Here\'s a reminder:',
+                    suggestion: {
+                        title: 'Drink Water',
+                        category: 'Health',
+                        duration: '5 minutes',
+                        dates: [today.toISOString().split('T')[0]]
+                    }
+                };
+            }
+            
+            if (lowerMessage.includes('break') || lowerMessage.includes('rest')) {
+                return {
+                    role: 'assistant',
+                    content: 'Taking breaks is essential for productivity:',
+                    suggestion: {
+                        title: 'Take a Break',
+                        category: 'Personal',
+                        duration: '15 minutes',
+                        dates: [today.toISOString().split('T')[0]]
+                    }
+                };
+            }
+            
+            return {
+                role: 'assistant',
+                content: `I can help you plan better! Try asking me to:
+                
+• "Suggest a task for tomorrow"
+• "Help me plan my exercise routine"
+• "Check my deadlines"
+• "Suggest study time"
+• "Add a break reminder"
+
+Your available categories: ${plannerContext.categories}`
+            };
+        }
+
+        function approveAISuggestion(suggestion) {
+            const category = data.categories.find(c => c.name === suggestion.category) || data.categories[0];
+            
+            if (suggestion.dates && suggestion.dates.length > 0) {
+                suggestion.dates.forEach(date => {
+                    data.dailyTasks.push({
+                        id: Date.now() + Math.random(),
+                        title: suggestion.title,
+                        startTime: '09:00',
+                        durationHours: parseInt(suggestion.duration) || 1,
+                        durationMinutes: 0,
+                        categoryId: category.id,
+                        categoryName: category.name,
+                        categoryColor: category.color,
+                        date: date,
+                        completed: false
+                    });
+                });
+                
+                saveData();
+                
+                aiConversation.push({
+                    role: 'assistant',
+                    content: `✅ Task "${suggestion.title}" has been added to your planner for ${suggestion.dates.length} date(s)!`
+                });
+                
+                renderAIChat();
+                renderDailyTasks();
+            }
+        }
+
+        function rejectAISuggestion() {
+            aiConversation.push({
+                role: 'assistant',
+                content: 'Suggestion dismissed. Let me know if you need anything else!'
+            });
+            renderAIChat();
+        }
+
         function calculateDaysLeft(today, deadlineDate) {
             const todayObj = new Date(today);
             const deadlineObj = new Date(deadlineDate);
@@ -1565,8 +2271,15 @@
             });
         });
 
+        document.getElementById('aiInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendAIMessage();
+            }
+        });
+
         loadData();
         updateHeaderDate();
+        initVoiceRecognition();
         
         document.getElementById('dateSelector').value = selectedDate;
         renderDailyTasks();
