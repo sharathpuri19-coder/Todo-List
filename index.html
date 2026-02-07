@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Personal Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 20px 20px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .date-display {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #6366f1;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .date-selector-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .date-selector-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #1e293b;
+            background: white;
+            cursor: pointer;
+        }
+
+        .progress-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .progress-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar-container {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+            transition: width 0.3s ease;
+            border-radius: 6px;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #64748b;
+            text-align: right;
+        }
+
+        .add-button {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .add-button:active {
+            transform: scale(0.98);
+        }
+
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .task-card.completed {
+            opacity: 0.6;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .task-checkbox:checked {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-color: #6366f1;
+        }
+
+        .task-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 6px;
+            word-wrap: break-word;
+        }
+
+        .task-card.completed .task-title {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .task-time {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-category-tag {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .task-edit {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .task-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .deadline-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .deadline-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .deadline-content {
+            flex: 1;
+        }
+
+        .deadline-urgency {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .deadline-urgency.green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .deadline-urgency.orange {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .deadline-urgency.red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .deadline-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .deadline-link {
+            background: #f1f5f9;
+            color: #3b82f6;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: flex-end;
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal {
+            background: white;
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            padding: 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #1e293b;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #1e293b;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-checkbox input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .duration-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .category-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .category-name {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .category-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+        }
+
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .color-option {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-option.selected {
+            border-color: #1e293b;
+            transform: scale(1.1);
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .day-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .day-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .day-date {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .day-tasks {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .week-task-item {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+
+        .week-task-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .week-task-time {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .week-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .week-nav-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .week-info {
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .link-item {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .link-item input {
+            flex: 1;
+        }
+
+        .remove-link-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .add-link-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <div class="date-display" id="headerDate"></div>
+        <div class="app-title">Personal Planner</div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('daily')">Daily</button>
+            <button class="nav-tab" onclick="switchTab('weekly')">Weekly</button>
+            <button class="nav-tab" onclick="switchTab('monthly')">Monthly</button>
+            <button class="nav-tab" onclick="switchTab('deadlines')">Deadlines</button>
+            <button class="nav-tab" onclick="switchTab('categories')">Categories</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section active" id="daily">
+            <div class="date-selector-card">
+                <div class="date-selector-label">Select Date</div>
+                <input type="date" class="date-input" id="dateSelector" onchange="onDateChange()">
+            </div>
+
+            <div class="progress-card">
+                <div class="progress-title">Progress for Selected Date</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="dailyProgressBar"></div>
+                </div>
+                <div class="progress-text" id="dailyProgressText">0% Complete</div>
+            </div>
+
+            <button class="add-button" onclick="openAddTaskModal()">+ Add Daily Task</button>
+
+            <div id="dailyTasksList"></div>
+        </div>
+
+        <div class="section" id="weekly">
+            <div class="week-nav">
+                <button class="week-nav-btn" onclick="changeWeek(-1)">← Previous Week</button>
+                <button class="week-nav-btn" onclick="changeWeek(1)">Next Week →</button>
+            </div>
+            <div class="week-info" id="weekInfo"></div>
+            <div class="week-grid" id="weekGrid"></div>
+        </div>
+
+        <div class="section" id="monthly">
+            <div class="progress-card">
+                <div class="progress-title">Monthly Progress</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="monthlyProgressBar"></div>
+                </div>
+                <div class="progress-text" id="monthlyProgressText">0% Complete</div>
+            </div>
+
+            <button class="add-button" onclick="openAddMonthlyModal()">+ Add Monthly Task</button>
+
+            <div id="monthlyTasksList"></div>
+        </div>
+
+        <div class="section" id="deadlines">
+            <button class="add-button" onclick="openAddDeadlineModal()">+ Add Deadline</button>
+            <div id="deadlinesList"></div>
+        </div>
+
+        <div class="section" id="categories">
+            <button class="add-button" onclick="openAddCategoryModal()">+ Add Category</button>
+            <div id="categoriesList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header" id="taskModalTitle">Add Daily Task</div>
+            <div class="form-group">
+                <label class="form-label">Task Title</label>
+                <input type="text" class="form-input" id="taskTitle" placeholder="Enter task title">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Start Time</label>
+                <input type="time" class="form-input" id="taskTime">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Duration</label>
+                <div class="duration-inputs">
+                    <input type="number" class="form-input" id="taskHours" placeholder="Hours" min="0" max="23" value="0">
+                    <input type="number" class="form-input" id="taskMinutes" placeholder="Minutes" min="0" max="59" value="30">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="taskCategory"></select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal('taskModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTask()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="monthlyModal">
+        <div class="modal">
+            <div class="modal-header" id="monthlyModalTitle">Add Monthly Task</div>
+            <div class="form-group">
+                <label class="form-label">Task Title</label>
+                <input type="text" class="form-input" id="monthlyTitle" placeholder="Enter task title">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="monthlyCategory"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Optional: Assign Date</label>
+                <input type="date" class="form-input" id="monthlyDate">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal('monthlyModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveMonthlyTask()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="deadlineModal">
+        <div class="modal">
+            <div class="modal-header" id="deadlineModalTitle">Add Deadline</div>
+            <div class="form-group">
+                <label class="form-label">Topic / Title</label>
+                <input type="text" class="form-input" id="deadlineTitle" placeholder="Enter deadline title">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Deadline Date</label>
+                <input type="date" class="form-input" id="deadlineDate">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="deadlineCategory"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Links (Optional)</label>
+                <div class="links-list" id="deadlineLinksList"></div>
+                <button class="add-link-btn" onclick="addLinkInput()">+ Add Link</button>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal('deadlineModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveDeadline()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal">
+            <div class="modal-header">Add Category</div>
+            <div class="form-group">
+                <label class="form-label">Category Name</label>
+                <input type="text" class="form-input" id="categoryName" placeholder="Enter category name">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Choose Color</label>
+                <div class="color-picker" id="colorPicker"></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal('categoryModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveCategory()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const colors = [
+            '#ef4444', '#f97316', '#f59e0b', '#84cc16', 
+            '#10b981', '#14b8a6', '#06b6d4', '#3b82f6',
+            '#6366f1', '#8b5cf6', '#a855f7', '#ec4899'
+        ];
+
+        let selectedColor = colors[0];
+        let selectedDate = new Date().toISOString().split('T')[0];
+        let currentWeekStart = null;
+        let editingTaskId = null;
+        let editingMonthlyId = null;
+        let editingDeadlineId = null;
+
+        let data = {
+            categories: [
+                { id: 1, name: 'Work', color: '#3b82f6' },
+                { id: 2, name: 'Personal', color: '#10b981' },
+                { id: 3, name: 'Health', color: '#f59e0b' }
+            ],
+            dailyTasks: [],
+            monthlyTasks: [],
+            deadlines: []
+        };
+
+        function loadData() {
+            const saved = localStorage.getItem('personalPlannerData');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('personalPlannerData', JSON.stringify(data));
+        }
+
+        function updateHeaderDate() {
+            const now = new Date();
+            const options = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+            document.getElementById('headerDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        function onDateChange() {
+            selectedDate = document.getElementById('dateSelector').value;
+            renderDailyTasks();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab).classList.add('active');
+            
+            if (tab === 'daily') renderDailyTasks();
+            if (tab === 'weekly') renderWeeklyView();
+            if (tab === 'monthly') renderMonthlyTasks();
+            if (tab === 'deadlines') renderDeadlines();
+            if (tab === 'categories') renderCategories();
+        }
+
+        function openAddTaskModal() {
+            editingTaskId = null;
+            document.getElementById('taskModalTitle').textContent = 'Add Daily Task';
+            
+            const select = document.getElementById('taskCategory');
+            select.innerHTML = data.categories.map(c => 
+                `<option value="${c.id}">${c.name}</option>`
+            ).join('');
+            
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskTime').value = '';
+            document.getElementById('taskHours').value = '0';
+            document.getElementById('taskMinutes').value = '30';
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function openEditTaskModal(taskId) {
+            editingTaskId = taskId;
+            const task = data.dailyTasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('taskModalTitle').textContent = 'Edit Daily Task';
+            
+            const select = document.getElementById('taskCategory');
+            select.innerHTML = data.categories.map(c => 
+                `<option value="${c.id}" ${c.id === task.categoryId ? 'selected' : ''}>${c.name}</option>`
+            ).join('');
+            
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskTime').value = task.startTime;
+            document.getElementById('taskHours').value = task.durationHours;
+            document.getElementById('taskMinutes').value = task.durationMinutes;
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function openAddMonthlyModal() {
+            editingMonthlyId = null;
+            document.getElementById('monthlyModalTitle').textContent = 'Add Monthly Task';
+            
+            const select = document.getElementById('monthlyCategory');
+            select.innerHTML = data.categories.map(c => 
+                `<option value="${c.id}">${c.name}</option>`
+            ).join('');
+            
+            document.getElementById('monthlyTitle').value = '';
+            document.getElementById('monthlyDate').value = '';
+            document.getElementById('monthlyModal').classList.add('active');
+        }
+
+        function openEditMonthlyModal(taskId) {
+            editingMonthlyId = taskId;
+            const task = data.monthlyTasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('monthlyModalTitle').textContent = 'Edit Monthly Task';
+            
+            const select = document.getElementById('monthlyCategory');
+            select.innerHTML = data.categories.map(c => 
+                `<option value="${c.id}" ${c.id === task.categoryId ? 'selected' : ''}>${c.name}</option>`
+            ).join('');
+            
+            document.getElementById('monthlyTitle').value = task.title;
+            document.getElementById('monthlyDate').value = task.assignedDate || '';
+            document.getElementById('monthlyModal').classList.add('active');
+        }
+
+        function openAddDeadlineModal() {
+            editingDeadlineId = null;
+            document.getElementById('deadlineModalTitle').textContent = 'Add Deadline';
+            
+            const select = document.getElementById('deadlineCategory');
+            select.innerHTML = data.categories.map(c => 
+                `<option value="${c.id}">${c.name}</option>`
+            ).join('');
+            
+            document.getElementById('deadlineTitle').value = '';
+            document.getElementById('deadlineDate').value = '';
+            document.getElementById('deadlineLinksList').innerHTML = '';
+            addLinkInput();
+            document.getElementById('deadlineModal').classList.add('active');
+        }
+
+        function openEditDeadlineModal(deadlineId) {
+            editingDeadlineId = deadlineId;
+            const deadline = data.deadlines.find(d => d.id === deadlineId);
+            if (!deadline) return;
+
+            document.getElementById('deadlineModalTitle').textContent = 'Edit Deadline';
+            
+            const select = document.getElementById('deadlineCategory');
+            select.innerHTML = data.categories.map(c => 
+                `<option value="${c.id}" ${c.id === deadline.categoryId ? 'selected' : ''}>${c.name}</option>`
+            ).join('');
+            
+            document.getElementById('deadlineTitle').value = deadline.title;
+            document.getElementById('deadlineDate').value = deadline.date;
+            
+            const linksList = document.getElementById('deadlineLinksList');
+            linksList.innerHTML = '';
+            if (deadline.links && deadline.links.length > 0) {
+                deadline.links.forEach(link => addLinkInput(link));
+            } else {
+                addLinkInput();
+            }
+            
+            document.getElementById('deadlineModal').classList.add('active');
+        }
+
+        function addLinkInput(value = '') {
+            const linksList = document.getElementById('deadlineLinksList');
+            const linkItem = document.createElement('div');
+            linkItem.className = 'link-item';
+            linkItem.innerHTML = `
+                <input type="url" class="form-input link-input" placeholder="https://example.com" value="${value}">
+                <button class="remove-link-btn" onclick="this.parentElement.remove()">✕</button>
+            `;
+            linksList.appendChild(linkItem);
+        }
+
+        function openAddCategoryModal() {
+            document.getElementById('categoryName').value = '';
+            selectedColor = colors[0];
+            renderColorPicker();
+            document.getElementById('categoryModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function renderColorPicker() {
+            const picker = document.getElementById('colorPicker');
+            picker.innerHTML = colors.map(color => `
+                <div class="color-option ${color === selectedColor ? 'selected' : ''}" 
+                     style="background: ${color}"
+                     onclick="selectColor('${color}')"></div>
+            `).join('');
+        }
+
+        function selectColor(color) {
+            selectedColor = color;
+            renderColorPicker();
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const startTime = document.getElementById('taskTime').value;
+            const durationHours = parseInt(document.getElementById('taskHours').value) || 0;
+            const durationMinutes = parseInt(document.getElementById('taskMinutes').value) || 0;
+            const categoryId = parseInt(document.getElementById('taskCategory').value);
+            
+            if (!title || !startTime) {
+                alert('Please fill in task title and start time');
+                return;
+            }
+            
+            const category = data.categories.find(c => c.id === categoryId);
+            
+            if (editingTaskId) {
+                const task = data.dailyTasks.find(t => t.id === editingTaskId);
+                if (task) {
+                    task.title = title;
+                    task.startTime = startTime;
+                    task.durationHours = durationHours;
+                    task.durationMinutes = durationMinutes;
+                    task.categoryId = categoryId;
+                    task.categoryName = category.name;
+                    task.categoryColor = category.color;
+                }
+            } else {
+                data.dailyTasks.push({
+                    id: Date.now(),
+                    title,
+                    startTime,
+                    durationHours,
+                    durationMinutes,
+                    categoryId,
+                    categoryName: category.name,
+                    categoryColor: category.color,
+                    date: selectedDate,
+                    completed: false
+                });
+            }
+            
+            saveData();
+            closeModal('taskModal');
+            renderDailyTasks();
+        }
+
+        function saveMonthlyTask() {
+            const title = document.getElementById('monthlyTitle').value.trim();
+            const categoryId = parseInt(document.getElementById('monthlyCategory').value);
+            const assignedDate = document.getElementById('monthlyDate').value;
+            
+            if (!title) {
+                alert('Please fill in task title');
+                return;
+            }
+            
+            const category = data.categories.find(c => c.id === categoryId);
+            
+            if (editingMonthlyId) {
+                const task = data.monthlyTasks.find(t => t.id === editingMonthlyId);
+                if (task) {
+                    task.title = title;
+                    task.categoryId = categoryId;
+                    task.categoryName = category.name;
+                    task.categoryColor = category.color;
+                    task.assignedDate = assignedDate || null;
+                }
+            } else {
+                data.monthlyTasks.push({
+                    id: Date.now(),
+                    title,
+                    categoryId,
+                    categoryName: category.name,
+                    categoryColor: category.color,
+                    assignedDate: assignedDate || null,
+                    completed: false
+                });
+            }
+            
+            saveData();
+            closeModal('monthlyModal');
+            renderMonthlyTasks();
+        }
+
+        function saveDeadline() {
+            const title = document.getElementById('deadlineTitle').value.trim();
+            const date = document.getElementById('deadlineDate').value;
+            const categoryId = parseInt(document.getElementById('deadlineCategory').value);
+            
+            const linkInputs = document.querySelectorAll('.link-input');
+            const links = Array.from(linkInputs)
+                .map(input => input.value.trim())
+                .filter(link => link !== '');
+            
+            if (!title || !date) {
+                alert('Please fill in title and deadline date');
+                return;
+            }
+            
+            const category = data.categories.find(c => c.id === categoryId);
+            
+            if (editingDeadlineId) {
+                const deadline = data.deadlines.find(d => d.id === editingDeadlineId);
+                if (deadline) {
+                    deadline.title = title;
+                    deadline.date = date;
+                    deadline.categoryId = categoryId;
+                    deadline.categoryName = category.name;
+                    deadline.categoryColor = category.color;
+                    deadline.links = links;
+                }
+            } else {
+                data.deadlines.push({
+                    id: Date.now(),
+                    title,
+                    date,
+                    categoryId,
+                    categoryName: category.name,
+                    categoryColor: category.color,
+                    links,
+                    completed: false
+                });
+            }
+            
+            saveData();
+            closeModal('deadlineModal');
+            renderDeadlines();
+        }
+
+        function saveCategory() {
+            const name = document.getElementById('categoryName').value.trim();
+            
+            if (!name) {
+                alert('Please enter a category name');
+                return;
+            }
+            
+            data.categories.push({
+                id: Date.now(),
+                name,
+                color: selectedColor
+            });
+            
+            saveData();
+            closeModal('categoryModal');
+            renderCategories();
+        }
+
+        function toggleDailyTask(id) {
+            const task = data.dailyTasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderDailyTasks();
+            }
+        }
+
+        function toggleMonthlyTask(id) {
+            const task = data.monthlyTasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderMonthlyTasks();
+            }
+        }
+
+        function toggleDeadline(id) {
+            const deadline = data.deadlines.find(d => d.id === id);
+            if (deadline) {
+                deadline.completed = !deadline.completed;
+                saveData();
+                renderDeadlines();
+            }
+        }
+
+        function deleteDailyTask(id) {
+            if (!confirm('Delete this task?')) return;
+            data.dailyTasks = data.dailyTasks.filter(t => t.id !== id);
+            saveData();
+            renderDailyTasks();
+        }
+
+        function deleteMonthlyTask(id) {
+            if (!confirm('Delete this task?')) return;
+            data.monthlyTasks = data.monthlyTasks.filter(t => t.id !== id);
+            saveData();
+            renderMonthlyTasks();
+        }
+
+        function deleteDeadline(id) {
+            if (!confirm('Delete this deadline?')) return;
+            data.deadlines = data.deadlines.filter(d => d.id !== id);
+            saveData();
+            renderDeadlines();
+        }
+
+        function deleteCategory(id) {
+            if (data.categories.length === 1) {
+                alert('You must have at least one category');
+                return;
+            }
+            
+            if (!confirm('Delete this category? Items using it will be removed.')) return;
+            
+            data.categories = data.categories.filter(c => c.id !== id);
+            data.dailyTasks = data.dailyTasks.filter(t => t.categoryId !== id);
+            data.monthlyTasks = data.monthlyTasks.filter(t => t.categoryId !== id);
+            data.deadlines = data.deadlines.filter(d => d.categoryId !== id);
+            
+            saveData();
+            renderCategories();
+        }
+
+        function renderDailyTasks() {
+            const dateTasks = data.dailyTasks.filter(t => t.date === selectedDate);
+            const monthlyDateTasks = data.monthlyTasks.filter(t => t.assignedDate === selectedDate);
+            
+            const allTasks = [...dateTasks, ...monthlyDateTasks.map(t => ({
+                ...t,
+                isMonthly: true
+            }))];
+            
+            allTasks.sort((a, b) => {
+                if (a.startTime && b.startTime) return a.startTime.localeCompare(b.startTime);
+                if (a.startTime) return -1;
+                if (b.startTime) return 1;
+                return 0;
+            });
+            
+            const list = document.getElementById('dailyTasksList');
+            
+            if (allTasks.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div class="empty-state-text">No tasks for this date</div>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = allTasks.map(task => {
+                    const duration = task.isMonthly ? '' : formatDuration(task.durationHours, task.durationMinutes);
+                    const badge = task.isMonthly ? '<span style="background: #8b5cf6; color: white; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;">MONTHLY</span>' : '';
+                    
+                    return `
+                        <div class="task-card ${task.completed ? 'completed' : ''}" style="border-left-color: ${task.categoryColor}">
+                            <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} 
+                                   onchange="${task.isMonthly ? 'toggleMonthlyTask' : 'toggleDailyTask'}(${task.id})">
+                            <div class="task-content">
+                                <div class="task-title">${task.title}</div>
+                                <div class="task-meta">
+                                    ${task.startTime ? `<div class="task-time">⏰ ${formatTime(task.startTime)}</div>` : ''}
+                                    ${duration ? `<div class="task-time">⏱️ ${duration}</div>` : ''}
+                                    <span class="task-category-tag" style="background: ${task.categoryColor}">${task.categoryName}</span>
+                                    ${badge}
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                ${!task.isMonthly ? `<button class="task-edit" onclick="openEditTaskModal(${task.id})">Edit</button>` : ''}
+                                <button class="task-delete" onclick="${task.isMonthly ? 'deleteMonthlyTask' : 'deleteDailyTask'}(${task.id})">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            updateDailyProgress();
+        }
+
+        function renderMonthlyTasks() {
+            const list = document.getElementById('monthlyTasksList');
+            
+            if (data.monthlyTasks.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎯</div>
+                        <div class="empty-state-text">No monthly tasks yet</div>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = data.monthlyTasks.map(task => `
+                    <div class="task-card ${task.completed ? 'completed' : ''}" style="border-left-color: ${task.categoryColor}">
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} 
+                               onchange="toggleMonthlyTask(${task.id})">
+                        <div class="task-content">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-meta">
+                                <span class="task-category-tag" style="background: ${task.categoryColor}">${task.categoryName}</span>
+                                ${task.assignedDate ? `<span style="font-size: 12px; color: #64748b;">📅 ${formatDateNice(task.assignedDate)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="task-edit" onclick="openEditMonthlyModal(${task.id})">Edit</button>
+                            <button class="task-delete" onclick="deleteMonthlyTask(${task.id})">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            updateMonthlyProgress();
+        }
+
+        function renderDeadlines() {
+            const list = document.getElementById('deadlinesList');
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            const sorted = [...data.deadlines].sort((a, b) => a.date.localeCompare(b.date));
+            
+            if (sorted.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⏰</div>
+                        <div class="empty-state-text">No deadlines set</div>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = sorted.map(deadline => {
+                    const daysLeft = calculateDaysLeft(today, deadline.date);
+                    const urgency = getUrgencyClass(daysLeft);
+                    const urgencyText = daysLeft < 0 ? 'OVERDUE' : daysLeft === 0 ? 'TODAY' : `${daysLeft} days left`;
+                    
+                    return `
+                        <div class="deadline-card ${deadline.completed ? 'completed' : ''}" style="border-left-color: ${deadline.categoryColor}">
+                            <div class="deadline-header">
+                                <input type="checkbox" class="task-checkbox" ${deadline.completed ? 'checked' : ''} 
+                                       onchange="toggleDeadline(${deadline.id})">
+                                <div class="deadline-content">
+                                    <div class="task-title">${deadline.title}</div>
+                                    <div class="task-meta">
+                                        <span class="task-category-tag" style="background: ${deadline.categoryColor}">${deadline.categoryName}</span>
+                                        <span style="font-size: 12px; color: #64748b;">📅 ${formatDateNice(deadline.date)}</span>
+                                    </div>
+                                    ${deadline.links && deadline.links.length > 0 ? `
+                                        <div class="deadline-links">
+                                            ${deadline.links.map(link => `
+                                                <a href="${link}" target="_blank" class="deadline-link">🔗 Link</a>
+                                            `).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                <div class="deadline-urgency ${urgency}">${urgencyText}</div>
+                            </div>
+                            <div class="task-actions" style="margin-left: 36px;">
+                                <button class="task-edit" onclick="openEditDeadlineModal(${deadline.id})">Edit</button>
+                                <button class="task-delete" onclick="deleteDeadline(${deadline.id})">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderCategories() {
+            const list = document.getElementById('categoriesList');
+            
+            list.innerHTML = data.categories.map(cat => `
+                <div class="category-item">
+                    <div class="category-color" style="background: ${cat.color}"></div>
+                    <div class="category-name">${cat.name}</div>
+                    <button class="category-delete" onclick="deleteCategory(${cat.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function updateDailyProgress() {
+            const dateTasks = data.dailyTasks.filter(t => t.date === selectedDate);
+            const monthlyDateTasks = data.monthlyTasks.filter(t => t.assignedDate === selectedDate);
+            const allTasks = [...dateTasks, ...monthlyDateTasks];
+            
+            if (allTasks.length === 0) {
+                document.getElementById('dailyProgressBar').style.width = '0%';
+                document.getElementById('dailyProgressText').textContent = '0% Complete';
+                return;
+            }
+            
+            const completed = allTasks.filter(t => t.completed).length;
+            const percentage = Math.round((completed / allTasks.length) * 100);
+            
+            document.getElementById('dailyProgressBar').style.width = percentage + '%';
+            document.getElementById('dailyProgressText').textContent = 
+                `${percentage}% Complete (${completed}/${allTasks.length})`;
+        }
+
+        function updateMonthlyProgress() {
+            if (data.monthlyTasks.length === 0) {
+                document.getElementById('monthlyProgressBar').style.width = '0%';
+                document.getElementById('monthlyProgressText').textContent = '0% Complete';
+                return;
+            }
+            
+            const completed = data.monthlyTasks.filter(t => t.completed).length;
+            const percentage = Math.round((completed / data.monthlyTasks.length) * 100);
+            
+            document.getElementById('monthlyProgressBar').style.width = percentage + '%';
+            document.getElementById('monthlyProgressText').textContent = 
+                `${percentage}% Complete (${completed}/${data.monthlyTasks.length})`;
+        }
+
+        function getWeekDates(startDate) {
+            const dates = [];
+            const start = new Date(startDate);
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(start);
+                date.setDate(start.getDate() + i);
+                dates.push(date);
+            }
+            
+            return dates;
+        }
+
+        function getMonday(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        function changeWeek(direction) {
+            if (!currentWeekStart) {
+                currentWeekStart = getMonday(new Date());
+            }
+            
+            currentWeekStart.setDate(currentWeekStart.getDate() + (direction * 7));
+            renderWeeklyView();
+        }
+
+        function renderWeeklyView() {
+            if (!currentWeekStart) {
+                currentWeekStart = getMonday(new Date());
+            }
+
+            const weekDates = getWeekDates(currentWeekStart);
+            const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            
+            const weekStart = formatDateShort(weekDates[0]);
+            const weekEnd = formatDateShort(weekDates[6]);
+            document.getElementById('weekInfo').textContent = `${weekStart} - ${weekEnd}`;
+            
+            const grid = document.getElementById('weekGrid');
+            
+            grid.innerHTML = weekDates.map((date, index) => {
+                const dateStr = date.toISOString().split('T')[0];
+                const dayTasks = data.dailyTasks.filter(t => t.date === dateStr);
+                const monthlyDateTasks = data.monthlyTasks.filter(t => t.assignedDate === dateStr);
+                const allTasks = [...dayTasks, ...monthlyDateTasks];
+                
+                allTasks.sort((a, b) => {
+                    if (a.startTime && b.startTime) return a.startTime.localeCompare(b.startTime);
+                    if (a.startTime) return -1;
+                    if (b.startTime) return 1;
+                    return 0;
+                });
+                
+                return `
+                    <div class="day-card">
+                        <div class="day-header">
+                            <div class="day-name">${dayNames[index]}</div>
+                            <div class="day-date">${formatDateShort(date)}</div>
+                        </div>
+                        <div class="day-tasks">
+                            ${allTasks.length === 0 ? 
+                                '<div style="text-align: center; color: #94a3b8; padding: 20px; font-size: 14px;">No tasks</div>' :
+                                allTasks.map(task => `
+                                    <div class="week-task-item" style="border-left-color: ${task.categoryColor}; ${task.completed ? 'opacity: 0.6;' : ''}">
+                                        <div class="week-task-title">${task.title}</div>
+                                        <div class="week-task-time">
+                                            ${task.startTime ? formatTime(task.startTime) : 'No time set'}
+                                            ${task.durationHours !== undefined ? ' • ' + formatDuration(task.durationHours, task.durationMinutes) : ''}
+                                        </div>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function calculateDaysLeft(today, deadlineDate) {
+            const todayObj = new Date(today);
+            const deadlineObj = new Date(deadlineDate);
+            const diffTime = deadlineObj - todayObj;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        function getUrgencyClass(daysLeft) {
+            if (daysLeft < 0 || daysLeft <= 2) return 'red';
+            if (daysLeft <= 7) return 'orange';
+            return 'green';
+        }
+
+        function formatTime(time) {
+            if (!time) return '';
+            const [hours, minutes] = time.split(':');
+            const h = parseInt(hours);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const displayHour = h % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        function formatDuration(hours, minutes) {
+            const parts = [];
+            if (hours > 0) parts.push(`${hours}h`);
+            if (minutes > 0) parts.push(`${minutes}m`);
+            return parts.length > 0 ? parts.join(' ') : '0m';
+        }
+
+        function formatDateShort(date) {
+            const options = { month: 'short', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function formatDateNice(dateStr) {
+            const date = new Date(dateStr);
+            const options = { month: 'short', day: 'numeric', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        loadData();
+        updateHeaderDate();
+        
+        document.getElementById('dateSelector').value = selectedDate;
+        renderDailyTasks();
+    </script>
+</body>
+</html>
